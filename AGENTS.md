@@ -1,36 +1,15 @@
-# AGENTS.md — 协作规范（idea）
+# AGENTS.md — idea
 
-## 2026-12-21：防卡死执行规则（现行）
+## 2026-12-21：脑子（ChatGPT / Gemini）＋本地 Orca_bot（现行唯一调度）
 
-以[科研总控防卡死调度规则](https://github.com/gaolingxi/research-project-orchestrator/blob/main/CURRENT_WORKFLOW.md)为准，优先于下文冲突的旧调度要求；**保留当前暂停自动派发状态、指定 Gemini 账号及各任务明确授权、停止条件、科学验收和真实权限限制**。本次同步不触发任务、不恢复暂停项目。
+遵循[总控 CURRENT_WORKFLOW.md](https://github.com/gaolingxi/research-project-orchestrator/blob/main/CURRENT_WORKFLOW.md)与[直接派单手册](https://github.com/gaolingxi/research-project-orchestrator/blob/main/docs/orca-issue-direct-dispatch.md)；本节覆盖所有旧 Dot/小皮蛋中转、OpenCode 固定终端、旧阶段审核/Checker 轮询和静态任务文件执行规则。旧任务、日志、成果、权限边界、用户暂停状态和科研/教学方法锁保留。历史执行记录可从 Git 历史追溯。本次迁移不是实际任务执行或恢复自动派发。
 
-- 授权、可信派单、固定代码入口、合法输入输出及去重条件明确后直接本机执行；Gemini 已做的检查直接复用，小皮蛋不重复审核或额外预检。非必需材料只影响相应验收，不阻塞独立获准计算。真实拒绝、必要前置条件、平台门禁仍遵守。
-- 等待 Gemini 不占执行位；默认 10 分钟或明确预计时间检查一次。确认无有效进展及原 Issue 无回评后，按总控账号归属在同一获准账号新开同项目 Task 模式窗口一次，实际选 `@GitHub MCP Server`；正在生成不打断，迟到回评去重，不盲重发。
-- 实际报错后针对性修正；明确暂态故障且原授权允许时最多重试一次，先确认进程退出、无已验收产物或覆盖冲突；代码错误交 Gemini；两次无进展换方案或明确具体阻塞。任务约定遇错即停仍优先。独立任务并行，只有实际依赖/写入冲突/独占资源才排队。
-- 以实际代码版本、完整原生 Stata 日志、全部输出表及验收状态汇报；失败留证，已完成不重跑。小皮蛋只读 GitHub 评论，不写回执；在用户聊天和活动卡报告，Gemini 自己在原 Issue 正式回评。
+- **脑子**：ChatGPT 或 Gemini 同级负责规划、写完整代码、必要自检、提交固定 SHA、发布对应项目原 Issue 新正式派单、阅读结果、修代码及科研审核；每轮一个主责即可，不要求双方逐层签字。先提交完整代码，再在新 Issue 或原单新评论注明 `project: idea`、`task_id`、`handoff_type: execute`、`next_actor: Orca_bot`、完整 SHA、入口、参数、输入输出、验收与授权。普通讨论、方案、审核、回执和静态旧 TASK 文件不触发执行。
+- **本地 Orca_bot**：可信、授权、固定版本、入口、必要输入输出及去重明确即直接运行，使用既有本机执行能力（科研默认 Windows Stata，其他按任务），不经 Dot 或第二模型审批，不重复自检、不擅改科研代码、样本或模型。不将 Issue/邮件自由文本直接交给 shell。保留真实权限、数据许可、强制门禁、原任务特殊限制；只审不跑/暂停/已验收不启动。
+- **回传**：Orca_bot 在原 Issue 发布实际领取/启动、完成或报错回执，`handoff_type: execution_receipt`，`next_actor: ChatGPT` 或 `Gemini`；保留同次代码、完整原生 Stata log（不以 quietly 隐藏关键执行）、全部获准输出表；非 Stata 保留真实运行记录。原始数据只读，真实/临时产物留本项目，受限原始数据、明细及凭据不外传；仅在已有权限范围归档。结果审核、实际运行、归档分别记录。
+- **故障与并行**：跨项目及无冲突的同项目独立任务并行；按仓库+Issue+task_id+SHA+阶段去重，实际错误留证；可恢复暂态故障按授权最多重试一次，代码错误直接交脑子提交修正版，权限拒绝不绕过。缺可选材料不阻塞独立实跑；不能把旧评论/回执重放成新任务。仅真实研究分叉、授权、费用或范围变化找用户，不自动关 Issue。Gemini 仅用总控指定两账号，必要时 Task 窗口卡住由 ChatGPT 接手脑子角色或在原账号新开一次；不等待另一个模型。
+- **接线真实性**：仅有效的新任务按本协议接入已核实的 Orca_bot；尚未验证实际路由时标记 ROUTE_NOT_VERIFIED，不伪称已派发/执行。停止旧中转需保留在途执行状态。旧文件和历史自动化不恢复，不修改当前任务状态。所有真实日志、产物、隐私及项目专门规则继续有效。
 
-## 2026-12-20：科研执行精简规则（现行）
-
-执行以 [总控 CURRENT_WORKFLOW.md](https://github.com/gaolingxi/research-project-orchestrator/blob/main/CURRENT_WORKFLOW.md) 及 [现行派单手册](https://github.com/gaolingxi/research-project-orchestrator/blob/main/docs/orca-issue-direct-dispatch.md) 为准。本节取代旧版重复审核、全仓库串行及必须等待关单的调度规定；项目方法锁、数据许可、隐私及真实权限限制不变。
-
-- **授权内直接执行**：按本页防卡死规则及总控执行，不重复已完成检查；特定版本、只审不跑、仅元数据、实际权限等明确限制不变。
-- **并行推进**：跨项目及同项目互不依赖、无写入冲突的已授权任务独立推进；仅有实际依赖、共享写入冲突或独占资源的操作串行，不能因其他 Issue 未关单而停住。每任务/版本去重，暂停和已停止任务保持原状态。
-- **实际运行和交付**：计量任务默认用 Stata `.do/.ado` 在本机 Windows（必要时已核验 Linux/WSL）实跑，交完整原生 `.log`（不静默隐藏关键过程）与输出表；非 Stata 任务用合适工具记录真实运行。输入只读、产物留本项目，按已授权范围回传。不忽略或绕过实际安全/权限拒绝，不扩大权限、对外分享或覆盖原始数据。真实报错及时说明具体卡点、下一步和需要用户的最小操作；独立任务继续。保留结果验收、研究口径锁定及用户关单决定；规则更新不触发旧任务重跑或恢复。
-
-本仓库遵循全局统一工作流：**Gemini ↔ 小皮蛋（ChatGPT Dot）双端协作**。完整规范见总控文档：
-[`gaolingxi/research-project-orchestrator/CURRENT_WORKFLOW.md`](https://github.com/gaolingxi/research-project-orchestrator/blob/main/CURRENT_WORKFLOW.md)
-
-## 角色分工
-- **Gemini**：负责研究设计、编写并提交完整可运行代码、在 GitHub Issue / 评论发布派单、审核执行结果并编写下一轮迭代代码。
-- **小皮蛋（ChatGPT Dot）**：负责读取本仓库最新 Issue 与评论、在既有授权内运行固定代码、完整保留日志和结果表，向项目 Gemini 交接获准汇总，在用户聊天和活动卡报告；不写 GitHub 评论。
-
-## 5 条执行铁律
-1. **先提交代码再派单**：Gemini 先把完整可运行脚本提交到仓库，再发简洁派单评论（注明 commit SHA、脚本入口与验收标准）。
-2. **标准回传闭环**：小皮蛋实跑后核验代码、完整原生日志和结果表，按获准范围向对应 Gemini 交接并更新活动卡；Gemini 自己在原 Issue 发正式回评。小皮蛋不写评论。
-3. **独立任务并行、冲突步骤串行**：同仓库独立且已授权的任务可并行；有真实依赖、共享写入冲突或独占资源的步骤才串行。不同项目不互相等待，Issue 未关单不阻塞其他独立任务。
-4. **新评论覆盖旧要求**：同一 Issue 下新的有效派单评论自动覆盖 Issue 原正文与更早评论中的旧要求。
-5. **不自动关闭 Issue**：阶段执行结束后在末尾给出一句话总结，由用户决定是否关闭 Issue。
-
-## 仓库底线与清理说明
+## 仓库底线与清理说明（保留）
 - **旧任务文件已弃用**：不再使用 `CURRENT_TASK.md`、`OPENCODE_TASK.md`、`CLAUDE_TASK.md`、`KYDOG_TASK.md`、`PI_TASK.md` 等静态文件，一切任务以本仓库 GitHub Issue 与评论为准。
 - **项目原有约束继续有效**：本仓库原有的数据隐私边界（原始受限/敏感数据不提交至仓库，仅保留脱敏代码与汇总结果）及方法锁定原则继续生效。
